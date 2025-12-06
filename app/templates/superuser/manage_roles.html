@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-shield-lock-fill fs-2"></i>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="fw-bold mb-1">Manajemen Role & Akses</h2>
+                    <p class="mb-0 opacity-75">
+                        Atur tingkatan hak akses pengguna dalam sistem (Admin, Pimpinan, OPD, dll).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-plus-circle me-2"></i> Buat Role Baru</h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('superuser.manage_roles') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">Nama Role</label>
+                            {{ form.name(class="form-control form-control-lg", placeholder="Cth: Auditor, Guest") }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Nama role harus unik dan merepresentasikan kelompok pengguna.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg shadow-sm") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-list-check me-2"></i> Daftar Role Tersedia</h6>
+                    <span class="badge bg-light text-dark border">{{ roles|length }} Role</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-secondary text-uppercase small">
+                                <tr>
+                                    <th scope="col" class="ps-4">Nama Role</th>
+                                    <th scope="col" class="text-center">Jumlah User</th>
+                                    <th scope="col" class="text-end pe-4">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for role in roles %}
+                                <tr>
+                                    <td class="ps-4">
+                                        {% if role.name == 'Admin' %}
+                                            <span class="badge bg-warning text-dark fs-6">{{ role.name }}</span>
+                                        {% elif role.name == 'Pimpinan' %}
+                                            <span class="badge bg-danger fs-6">{{ role.name }}</span>
+                                        {% elif role.name == 'OPD' %}
+                                            <span class="badge bg-info text-dark fs-6">{{ role.name }}</span>
+                                        {% else %}
+                                            <span class="fw-bold text-dark fs-6">{{ role.name }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-light text-dark border">
+                                            {{ role.users | length }} Pengguna
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        {% if role.name in ('User', 'Admin', 'SuperUser', 'OPD', 'Pimpinan') %}
+                                            <button class="btn btn-sm btn-light text-muted border" disabled title="Role Sistem (Terkunci)">
+                                                <i class="bi bi-lock-fill"></i> Locked
+                                            </button>
+                                        {% else %}
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger btn-sm" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#deleteRoleModal-{{ role.id }}"
+                                                    title="Hapus Role">
+                                                <i class="bi bi-trash-fill me-1"></i> Hapus
+                                            </button>
+
+                                            <div class="modal fade text-start" id="deleteRoleModal-{{ role.id }}" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered modal-sm">
+                                                    <div class="modal-content border-0 shadow">
+                                                        <div class="modal-header bg-danger text-white border-0">
+                                                            <h6 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Hapus Role?</h6>
+                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body text-center p-4">
+                                                            <p class="mb-0">Anda yakin ingin menghapus role:</p>
+                                                            <h5 class="fw-bold text-danger mt-2 mb-3">{{ role.name }}</h5>
+                                                            <p class="text-muted small mb-3">Pastikan tidak ada user yang menggunakan role ini sebelum menghapus.</p>
+                                                            
+                                                            <form method="POST" action="{{ url_for('superuser.delete_role', id=role.id) }}">
+                                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                                <div class="d-grid gap-2">
+                                                                    <button type="submit" class="btn btn-danger">Ya, Hapus Permanen</button>
+                                                                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        Belum ada role yang dibuat.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

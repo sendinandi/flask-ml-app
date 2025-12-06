@@ -1,0 +1,28 @@
+<div class="p-4 mb-4 rounded shadow-sm" 
+     style="background-color: #e7f7ff; border-left: 6px solid #0d6efd;">
+    <div class="d-flex align-items-start">
+        <i class="bi bi-file-earmark-bar-graph text-primary me-3" style="font-size: 2.2rem;"></i>
+        <div>
+            <h5 class="fw-bold mb-1 text-primary">Analisis Deskriptif</h5>
+            <p class="mb-0 small text-dark">
+                AI akan merangkum statistik utama dari dataset Anda seperti rata-rata,
+                standar deviasi, nilai minimum–maksimum, dan tren dasar dalam bahasa
+                yang mudah dipahami.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm bg-white mb-4">
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <p class="mb-0 fw-bold">Analisis Ringkasan Data Otomatis</p>
+            <small class="text-muted">Klik tombol untuk meminta AI menganalisis ulang data statistik.</small>
+        </div>
+        <button id="runDescriptiveBtn" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-arrow-clockwise me-2"></i> Analisis Ulang
+        </button>
+    </div>
+</div>
+
+<div id="descriptiveResult" class="mt-4"></div>

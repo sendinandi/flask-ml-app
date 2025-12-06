@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-database-fill-gear fs-2"></i>
+                    </div>
+                </div>
+                
+                <div class="w-100 d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h2 class="fw-bold mb-1">Manajemen Dataset</h2>
+                        <p class="mb-0 opacity-75">
+                            Kelola seluruh data yang tersimpan, perbarui informasi, atau unduh data.
+                        </p>
+                    </div>
+                    
+                    <a href="{{ url_for('admin.upload_dataset') }}" class="btn btn-light text-primary fw-bold shadow-sm mt-3 mt-md-0">
+                        <i class="bi bi-plus-circle-fill me-2"></i> Upload Dataset Baru
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold text-secondary"><i class="bi bi-list-ul me-2"></i> Daftar Dataset Tersedia</h5>
+        </div>
+        <div class="card-body p-0"> <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="min-width: 800px;">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th scope="col" class="ps-4" style="width: 25%;">Nama Dataset</th>
+                            <th scope="col" style="width: 30%;">Deskripsi</th>
+                            <th scope="col" style="width: 15%;">Info Waktu</th>
+                            <th scope="col" style="width: 15%;">Di-upload Oleh</th>
+                            <th scope="col" class="text-center" style="width: 15%;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ds in datasets %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark">{{ ds.name }}</div>
+                                <small class="text-muted"><i class="bi bi-clock"></i> {{ ds.created_at.strftime('%d %b %Y') }}</small>
+                            </td>
+                            
+                            <td>
+                                <span class="text-muted small">{{ ds.description | truncate(80) }}</span>
+                            </td>
+
+                            <td>
+                                {% if ds.is_multi_year %}
+                                    <span class="badge bg-info text-dark">
+                                        {{ ds.year_start }} - {{ ds.year_end }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Single Year</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 30px; height: 30px;">
+                                        <i class="bi bi-person-fill text-secondary"></i>
+                                    </div>
+                                    <small>{{ ds.uploader.name }}</small>
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    
+                                    <a href="{{ url_for('admin.edit_dataset', dataset_id=ds.id) }}" 
+                                       class="btn btn-warning btn-sm text-dark" 
+                                       data-bs-toggle="tooltip" title="Edit Info">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Download">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><h6 class="dropdown-header">Pilih Format</h6></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('admin.export_dataset', dataset_id=ds.id, format='csv') }}"><i class="bi bi-filetype-csv me-2"></i> CSV</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('admin.export_dataset', dataset_id=ds.id, format='excel') }}"><i class="bi bi-file-earmark-excel me-2"></i> Excel</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <button type="button" 
+                                            class="btn btn-danger btn-sm" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#deleteModal-{{ ds.id }}" 
+                                            title="Hapus Dataset">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </div>
+
+                                <div class="modal fade text-start" id="deleteModal-{{ ds.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i> Konfirmasi Hapus</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body p-4">
+                                                <p class="mb-2">Apakah Anda yakin ingin menghapus dataset:</p>
+                                                <h5 class="fw-bold text-dark">{{ ds.name }}</h5>
+                                                <p class="text-muted small mt-3 mb-0">
+                                                    Tindakan ini akan menghapus file fisik dan seluruh riwayat analisis yang terkait secara permanen.
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer bg-light">
+                                                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                                                <form method="POST" action="{{ url_for('admin.delete_dataset', dataset_id=ds.id) }}">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="btn btn-danger px-4">Ya, Hapus</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Belum ada dataset yang di-upload.
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+</script>
+{% endblock %}

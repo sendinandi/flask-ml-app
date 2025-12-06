@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+
+# Environment Variables
+.env
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Byte-compiled / cache
+*.pyo
+*.pyd
+*.pdb
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# CSV files
+*.csv

@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h2>Edit Dataset: {{ dataset.name }}</h2>
+    <p>Perbarui detail untuk dataset yang dipilih.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(class="form-control", rows=4) }}
+                </div>
+                
+                <hr>
+
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        {{ form.is_multi_year.label(class="form-check-label") }}
+                        {{ form.is_multi_year(class="form-check-input") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.year_start.label(class="form-label") }}
+                        {{ form.year_start(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.year_end.label(class="form-label") }}
+                        {{ form.year_end(class="form-control") }}
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mt-4">
+                    {{ form.submit(class="btn btn-success") }}
+                    <a href="{{ url_for('admin.manage_datasets') }}" class="btn btn-secondary">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

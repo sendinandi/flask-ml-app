@@ -1,0 +1,245 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-start">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-cloud-arrow-up-fill fs-2"></i>
+                    </div>
+                </div>
+                <div class="w-100">
+                    <h2 class="fw-bold mb-1">Manajemen Upload Dataset</h2>
+                    <p class="mb-3 opacity-75">
+                        Pusat kendali untuk menambahkan data baru ke dalam sistem.
+                    </p>
+                    
+                    <div class="p-3 rounded" style="background-color: rgba(0, 0, 0, 0.2);">
+                        <h6 class="fw-bold mb-2 small text-uppercase"><i class="bi bi-list-check me-2"></i> Alur Proses Upload:</h6>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-white text-primary me-2">1</span>
+                                    <span class="small">Isi Info & Upload CSV</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-white text-primary me-2">2</span>
+                                    <span class="small">Validasi Preview Data</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-white text-primary me-2">3</span>
+                                    <span class="small">Cek Anomali & Simpan</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        
+        <div class="card-header bg-light border-bottom-0 pt-3 px-3">
+            <ul class="nav nav-tabs card-header-tabs" id="uploadTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'upload' %}active{% endif %} {% if step > 1 %}text-success fw-bold{% endif %} px-4" 
+                            id="tab-upload" type="button" disabled>
+                        {% if step > 1 %}<i class="bi bi-check-circle-fill me-1"></i>{% endif %}
+                        1. Info & File
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'dataframe' %}active{% endif %} {% if step > 2 %}text-success fw-bold{% endif %} px-4" 
+                            id="tab-dataframe" type="button" disabled>
+                        {% if step > 2 %}<i class="bi bi-check-circle-fill me-1"></i>{% endif %}
+                        2. Preview Data
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'anomaly' %}active{% endif %} px-4" 
+                            id="tab-anomaly" type="button" disabled>
+                        3. Anomali & Submit
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4 bg-white">
+            <div class="tab-content" id="uploadTabsContent">
+                
+                <div class="tab-pane fade {% if active_tab == 'upload' %}show active{% endif %}" id="content-upload" role="tabpanel">
+                    <form method="POST" action="{{ url_for('admin.upload_step2') }}" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Nama Dataset</label>
+                                {{ form.name(class="form-control form-control-lg", placeholder="Contoh: Data Penjualan 2024") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">File Dataset (.csv)</label>
+                                {{ form.file(class="form-control form-control-lg") }}
+                                {% if form.file.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.file.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-secondary">Deskripsi Singkat</label>
+                                {{ form.description(class="form-control", rows=3, placeholder="Jelaskan isi dataset ini...") }}
+                            </div>
+                        </div>
+
+                        <div class="p-3 mt-4 bg-light rounded border">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-calendar-range me-2"></i> Metadata Waktu (Opsional)</h6>
+                            <div class="row align-items-center">
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        {{ form.is_multi_year(class="form-check-input", role="switch") }}
+                                        <label class="form-check-label" for="is_multi_year">Data > 1 Tahun?</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text">Mulai</span>
+                                        {{ form.year_start(class="form-control", placeholder="Tahun") }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text">Selesai</span>
+                                        {{ form.year_end(class="form-control", placeholder="Tahun") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm">
+                                Lanjut ke Preview <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade {% if active_tab == 'dataframe' %}show active{% endif %}" id="content-dataframe" role="tabpanel">
+                    {% if dataframe_html %}
+                        <div class="alert alert-success d-flex align-items-center mb-4">
+                            <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                            <div>
+                                <strong>File berhasil dibaca!</strong> Silakan periksa sampel data di bawah ini sebelum melanjutkan.
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-table me-2"></i> 10 Baris Pertama Data</h5>
+                        <div class="table-responsive border rounded mb-4 shadow-sm" style="max-height: 400px; overflow-y: auto;">
+                            {{ dataframe_html | safe }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('admin.cancel_upload') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-lg"></i> Batal
+                            </a>
+                            <a href="{{ url_for('admin.upload_step3') }}" class="btn btn-primary btn-lg px-5 shadow-sm">
+                                Lanjut ke Cek Anomali <i class="bi bi-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-exclamation-circle display-4 mb-3"></i>
+                            <p>Silakan mulai dari Langkah 1.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="tab-pane fade {% if active_tab == 'anomaly' %}show active{% endif %}" id="content-anomaly" role="tabpanel">
+                    
+                    {% if anomaly_results_html is none %}
+                        <div class="alert alert-info border-0 d-flex align-items-center mb-4">
+                            <i class="bi bi-shield-check fs-3 me-3"></i>
+                            <div>
+                                <h5 class="alert-heading fw-bold mb-0">Pemeriksaan Kualitas Data</h5>
+                                <p class="mb-0 small">Pilih kolom numerik yang ingin diperiksa untuk mendeteksi nilai aneh (outlier).</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('admin.run_anomaly') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Pilih Kolom untuk Deteksi (Isolation Forest):</label>
+                                <select name="columns_for_anomaly" class="form-select form-select-lg" multiple size="6">
+                                    {% for col in columns %}
+                                    <option value="{{ col }}">{{ col }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text"><i class="bi bi-info-circle"></i> Tahan tombol <b>Ctrl</b> untuk memilih lebih dari satu kolom. Jika kosong, semua kolom angka akan diperiksa.</div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ url_for('admin.cancel_upload') }}" class="btn btn-outline-secondary btn-lg">Batal</a>
+                                <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+                                    <i class="bi bi-bug me-2"></i> Mulai Deteksi
+                                </button>
+                            </div>
+                        </form>
+                    
+                    {% else %}
+                        <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-data me-2"></i> Hasil Deteksi Anomali</h5>
+                        
+                        {% if has_anomalies %}
+                            <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center mb-4">
+                                <i class="bi bi-exclamation-triangle-fill fs-2 me-3"></i>
+                                <div>
+                                    <strong>Perhatian!</strong> Ditemukan data yang berpotensi anomali/outlier (ditandai merah di bawah).
+                                    <br>Harap tinjau data tersebut. Anda tetap dapat menyimpan dataset ini jika data tersebut valid.
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-success border-0 shadow-sm d-flex align-items-center mb-4">
+                                <i class="bi bi-check-circle-fill fs-2 me-3"></i>
+                                <div>
+                                    <strong>Aman!</strong> Tidak ditemukan anomali yang signifikan pada kolom yang dipilih. Data terlihat bersih.
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="table-responsive border rounded mb-4 bg-white shadow-sm" style="max-height: 300px; overflow-y: auto;">
+                            {{ anomaly_results_html | safe }}
+                        </div>
+                        
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.cancel_upload') }}" class="btn btn-outline-danger btn-lg">
+                                <i class="bi bi-trash me-1"></i> Batalkan
+                            </a>
+                            
+                            <form method="POST" action="{{ url_for('admin.finalize_upload') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-primary btn-lg px-5 shadow">
+                                    <i class="bi bi-save me-2"></i> Simpan Dataset Permanen
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

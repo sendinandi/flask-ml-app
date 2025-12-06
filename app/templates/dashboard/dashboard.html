@@ -1,0 +1,536 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="container-fluid">
+        
+        <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+            <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+            <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+            
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start">
+                    <div class="me-4 d-none d-md-block">
+                        <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                            <i class="bi bi-bar-chart-line-fill fs-2"></i>
+                        </div>
+                    </div>
+                    <div class="w-100">
+                        <h2 class="fw-bold mb-1">Dashboard Analisis Data</h2>
+                        <p class="mb-3 opacity-75">
+                            Selamat datang kembali, <strong>{{ current_user.name }}</strong>!
+                        </p>
+                        
+                        <div class="p-3 rounded" style="background-color: rgba(0, 0, 0, 0.2);">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i> Apa yang bisa Anda lakukan di sini?</h6>
+                            <div class="row g-2">
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-white text-primary me-2">1</span>
+                                        <span class="small">Pilih <strong>Dataset</strong> sumber data.</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-white text-primary me-2">2</span>
+                                        <span class="small">Lakukan <strong>Prediksi Tren</strong> masa depan.</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-white text-primary me-2">3</span>
+                                        <span class="small">Analisis <strong>Diagnostik</strong> (Target vs Realisasi).</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-white text-primary me-2">4</span>
+                                        <span class="small">Dapatkan <strong>Saran Kebijakan</strong> dari AI.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 border-0 bg-white">
+            <div class="card-body p-4">
+                <label for="datasetSelect" class="form-label fw-bold text-primary">
+                    <i class="bi bi-database-fill-gear me-2"></i> Langkah 1: Pilih Dataset Sumber
+                </label>
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="input-group input-group-lg">
+                            <select class="form-select" id="datasetSelect">
+                                <option selected disabled>-- Silakan pilih dataset untuk memulai --</option>
+                                {% for ds in datasets %}
+                                <option value="{{ ds.id }}">{{ ds.name }} ({{ ds.description }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <a id="btnToInsight" href="#" class="btn btn-info btn-lg w-100 text-white disabled">
+                            <i class="bi bi-activity"></i> Ke Mining Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="recommendationArea" class="alert alert-info border-0 shadow-sm mb-4" style="display: none;">
+            <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-lightbulb-fill fs-4 me-2"></i>
+                <h5 class="alert-heading mb-0">Rekomendasi Analisis</h5>
+            </div>
+            <hr>
+            <ul id="recommendationList" class="mb-0 ps-3">
+                </ul>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            
+            <div class="card-header bg-light border-bottom-0 pt-3 px-3">
+                <ul class="nav nav-tabs card-header-tabs" id="analysisTabs" role="tablist">
+                    {% for tab in tabs %}
+                        {% if tab.name != 'EDA' %}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link {% if loop.first %}active{% endif %} fw-bold px-4" 
+                                    id="tab-{{ tab.name|lower|replace(' ', '-') }}" 
+                                    data-bs-toggle="tab" 
+                                    data-bs-target="#content-{{ tab.name|lower|replace(' ', '-') }}" 
+                                    type="button" 
+                                    role="tab">
+                                {{ tab.name }}
+                            </button>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="card-body p-4 bg-white">
+                <div class="tab-content" id="analysisTabsContent">
+                    {% for tab in tabs %}
+                    {% if tab.name != 'EDA' %}
+                    <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="content-{{ tab.name|lower|replace(' ', '-') }}" role="tabpanel">
+                        
+                        {% if tab.name == 'Prediktif' %}
+                            {% include 'dashboard/_tab_predictive.html' %}
+                        {% elif tab.name == 'Diagnostik' %}
+                            {% include 'dashboard/_tab_diagnostic.html' %}
+                        {% elif tab.name == 'Preskriptif' %}
+                            {% include 'dashboard/_tab_prescriptive.html' %}
+                        {% elif tab.name == 'Deskriptif' %}
+                            {% include 'dashboard/_tab_descriptive.html' %}
+                        {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-cone-striped fs-1 mb-3"></i>
+                                <p>Konten untuk tab <strong>{{ tab.name }}</strong> belum tersedia.</p>
+                            </div>
+                        {% endif %}
+                        
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// --- HELPER FUNCTIONS ---
+function showResult(elementId, data, isHtml = false) {
+    const resultDiv = document.getElementById(elementId);
+    if (!resultDiv) return;
+    if (isHtml) {
+        resultDiv.innerHTML = data;
+    } else {
+        let formattedData = data.replace(/\n/g, '<br>');
+        resultDiv.innerHTML = `<div class="bg-light p-3 border rounded" style="text-align: justify;">${formattedData}</div>`;
+    }
+}
+
+function showLoading(elementId, message = 'Memproses...') {
+    const resultDiv = document.getElementById(elementId);
+    if (!resultDiv) return;
+    resultDiv.innerHTML = `<div class="d-flex align-items-center text-muted"><div class="spinner-border spinner-border-sm text-primary me-2" role="status"><span class="visually-hidden">Loading...</span></div><strong>${message}</strong></div>`;
+}
+
+function showError(elementId, error) {
+    const resultDiv = document.getElementById(elementId);
+    if (!resultDiv) return;
+    let errorMessage = error.error || 'Terjadi kesalahan. Silakan coba lagi.';
+    resultDiv.innerHTML = `<div class="alert alert-danger mb-0">${errorMessage}</div>`;
+}
+
+function clearAllResults() {
+    const elementsToReset = {
+        'predictiveResult': 'Silakan pilih dataset dan isi form di atas.',
+        'diagnosticResult': 'Grafik perbandingan akan muncul di sini...',
+        'prescriptiveResult': 'Rekomendasi dari Groq AI akan muncul di sini...',
+        'descriptiveResult': 'Deskripsi data dari Groq AI akan muncul di sini...',
+    };
+    Object.keys(elementsToReset).forEach(id => {
+        const div = document.getElementById(id);
+        if (div) div.innerHTML = elementsToReset[id];
+    });
+    
+    ['predictiveChartCanvas', 'diagnosticChartCanvas'].forEach(id => {
+        const chart = Chart.getChart(id);
+        if (chart) chart.destroy();
+    });
+    
+    const exportArea = document.getElementById('predictiveExportArea');
+    if (exportArea) exportArea.style.display = 'none';
+    if (window.lastPredictionData) window.lastPredictionData = null;
+    
+    const recArea = document.getElementById('recommendationArea');
+    if (recArea) recArea.style.display = 'none';
+    const recList = document.getElementById('recommendationList');
+    if (recList) recList.innerHTML = '';
+    
+    const otherForecastArea = document.getElementById('predictiveOtherForecastsArea');
+    if(otherForecastArea) otherForecastArea.style.display = 'none';
+    const predRecArea = document.getElementById('predictiveRecommendationArea');
+    if(predRecArea) predRecArea.style.display = 'none';
+    
+    const edaCorrStatus = document.getElementById('edaCorrMatrixStatus');
+    if(edaCorrStatus) edaCorrStatus.style.display = 'block';
+    const edaDistStatus = document.getElementById('edaDistPlotStatus');
+    if(edaDistStatus) edaDistStatus.style.display = 'block';
+}
+
+function populateColumnDropdowns(columns) {
+    const dropdowns = [
+        document.getElementById('simpleTimeColumn'),
+        document.getElementById('simpleTargetColumn')
+    ];
+    dropdowns.forEach(dropdown => {
+        if (!dropdown) return;
+        let defaultText = 'Pilih kolom...';
+        dropdown.innerHTML = ''; 
+        const firstOption = new Option(defaultText, "", true, true);
+        firstOption.disabled = true;
+        dropdown.appendChild(firstOption);
+        columns.forEach(col => {
+            const option = new Option(col, col);
+            dropdown.appendChild(option);
+        });
+    });
+}
+
+function drawPredictionChart(data) {
+    const chartCanvas = document.getElementById('predictiveChartCanvas');
+    const oldChart = Chart.getChart(chartCanvas);
+    if (oldChart) oldChart.destroy();
+
+    const targetCol = data.target_col;
+    const historicalData = (data.historical_df) ? data.historical_df[targetCol] : data.historical_data;
+    const futureData = (data.forecast_df) ? data.forecast_df[targetCol] : data.future_data;
+    const historicalLabels = data.historical_labels;
+    
+    let futureLabels;
+    if (data.forecast_df) {
+        const joinColId = document.getElementById('multiJoinColumn') ? 'multiJoinColumn' : 'simpleTimeColumn';
+        const joinColName = document.getElementById(joinColId).value || 'Periode';
+        futureLabels = data.forecast_df[joinColName];
+    } else {
+        futureLabels = data.future_labels;
+    }
+    
+    if (!futureLabels && futureData) {
+        futureLabels = Array.from({length: futureData.length}, (_, i) => `Periode ${i + 1}`);
+    }
+
+    const history_dataset = {
+        label: `Data Historis (${targetCol})`, data: historicalData,
+        borderColor: 'rgb(75, 192, 192)', tension: 0.1
+    };
+    const future_dataset = {
+        label: `Data Prediksi (${targetCol})`,
+        data: new Array(historicalLabels.length).fill(null).concat(futureData),
+        borderColor: 'rgb(255, 99, 132)', borderDash: [5, 5], tension: 0.1
+    };
+    
+    new Chart(chartCanvas.getContext('2d'), {
+        type: 'line',
+        data: { labels: historicalLabels.concat(futureLabels), datasets: [history_dataset, future_dataset] },
+        options: { responsive: true, plugins: { legend: { position: 'top' }, title: { display: true, text: `Prediksi ${data.model_used} untuk ${targetCol}` }}, scales: { x: { title: { display: true, text: 'Periode/Waktu' }}, y: { title: { display: true, text: 'Nilai Target' }} }}
+    });
+}
+
+// --- MAIN EVENT LISTENERS ---
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const datasetSelect = document.getElementById('datasetSelect');
+    const btnToInsight = document.getElementById('btnToInsight');
+
+    if (datasetSelect) {
+        datasetSelect.addEventListener('change', function() {
+            const datasetId = this.value;
+            clearAllResults();
+            
+            if (datasetId && datasetId !== "Pilih salah satu dataset...") {
+                
+                if (btnToInsight) {
+                    btnToInsight.classList.remove('disabled');
+                    btnToInsight.href = `/insight/${datasetId}`;
+                }
+
+                showLoading('predictiveResult', 'Mengambil kolom dataset...');
+                showLoading('descriptiveResult', 'Meminta deskripsi Groq AI...');
+                
+                fetch(`/dashboard/get_columns/${datasetId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            showError('predictiveResult', data);
+                            showError('descriptiveResult', data);
+                        } else {
+                            populateColumnDropdowns(data.columns);
+                            showResult('predictiveResult', '<div class="alert alert-info">Kolom dataset berhasil dimuat. Silakan isi form prediksi sederhana, atau centang kotak di atas untuk mode lanjutan.</div>', true);
+                            
+                            showResult('descriptiveResult', data.descriptive_result, false); 
+                            
+                            const recArea = document.getElementById('recommendationArea');
+                            const recList = document.getElementById('recommendationList');
+                            if (recArea && recList && data.recommendations) {
+                                recList.innerHTML = '';
+                                data.recommendations.forEach(rec => {
+                                    let formattedRec = rec.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                                    recList.innerHTML += `<li class="mb-2" style="text-align: justify;">${formattedRec}</li>`;
+                                });
+                                recArea.style.display = 'block';
+                            }
+                        }
+                    })
+                    .catch(error => { console.error(error); });
+            } else {
+                if (btnToInsight) {
+                    btnToInsight.classList.add('disabled');
+                    btnToInsight.href = '#';
+                }
+            }
+        });
+    }
+
+    const toggle = document.getElementById('toggleMultivariate');
+    if (toggle) {
+        toggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('simplePredictionForm').style.display = 'none';
+                document.getElementById('multivariatePredictionForm').style.display = 'block';
+            } else {
+                document.getElementById('simplePredictionForm').style.display = 'block';
+                document.getElementById('multivariatePredictionForm').style.display = 'none';
+            }
+        });
+    }
+
+    const btnSimplePredictive = document.getElementById('runSimplePredictiveBtn');
+    if (btnSimplePredictive) {
+        btnSimplePredictive.addEventListener('click', function(e) {
+            const resultDivId = 'predictiveResult';
+            showLoading(resultDivId, 'Menjalankan model regresi sederhana...');
+            const oldChart = Chart.getChart('predictiveChartCanvas');
+            if (oldChart) oldChart.destroy();
+
+            const payload = {
+                dataset_id: document.getElementById('datasetSelect').value,
+                time_col: document.getElementById('simpleTimeColumn').value,
+                target_col: document.getElementById('simpleTargetColumn').value,
+                periods: document.getElementById('simplePeriods').value
+            };
+
+            fetch('{{ url_for("main.run_simple_predictive") }}', { 
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) { showError(resultDivId, data); } 
+                else {
+                    showResult(resultDivId, `<div class="alert alert-success mb-0">Prediksi <strong>${data.model_used}</strong> selesai.</div>`, true);
+                    drawPredictionChart(data);
+                    
+                    const recArea = document.getElementById('predictiveRecommendationArea');
+                    if (data.recommendation) {
+                        showResult('predictiveRecommendation', data.recommendation, false);
+                        recArea.style.display = 'block';
+                    }
+                    window.lastPredictionData = data;
+                    document.getElementById('predictiveExportArea').style.display = 'block';
+                }
+            })
+            .catch(error => showError(resultDivId, { error: error.toString() }));
+        });
+    }
+
+    const btnMultiPredictive = document.getElementById('runMultiPredictiveBtn');
+    if (btnMultiPredictive) {
+        btnMultiPredictive.addEventListener('click', function(e) {
+            const resultDivId = 'predictiveResult';
+            showLoading(resultDivId, 'Menggabungkan file dan menjalankan model VAR...');
+            const oldChart = Chart.getChart('predictiveChartCanvas');
+            if (oldChart) oldChart.destroy();
+            
+            const formElement = document.getElementById('predictiveFormMulti');
+            const formData = new FormData(formElement);
+            const datasetId = document.getElementById('datasetSelect').value;
+            
+            if (!datasetId || datasetId === "Pilih salah satu dataset...") {
+                showError(resultDivId, { error: 'Pilih Dataset utama (Y) dulu.' }); return;
+            }
+            formData.append('dataset_id', datasetId);
+            formData.append('csrf_token', '{{ csrf_token() }}');
+
+            fetch('{{ url_for("main.run_predictive") }}', { 
+                method: 'POST',
+                body: formData 
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) { showError(resultDivId, data); } 
+                else {
+                    showResult(resultDivId, `<div class="alert alert-success mb-0">Prediksi <strong>${data.model_used}</strong> selesai.</div>`, true);
+                    drawPredictionChart(data);
+                    
+                    const recArea = document.getElementById('predictiveRecommendationArea');
+                    if (data.recommendation) {
+                        showResult('predictiveRecommendation', data.recommendation, false);
+                        recArea.style.display = 'block';
+                    }
+                    const otherForecastArea = document.getElementById('predictiveOtherForecastsArea');
+                    if (data.forecast_html_table) {
+                        document.getElementById('predictiveOtherForecasts').innerHTML = data.forecast_html_table;
+                        otherForecastArea.style.display = 'block';
+                    }
+                    window.lastPredictionData = data;
+                    document.getElementById('predictiveExportArea').style.display = 'block';
+                }
+            })
+            .catch(error => showError(resultDivId, { error: error.toString() }));
+        });
+    }
+
+    const btnDiagnostik = document.getElementById('runDiagnosticBtn');
+    if (btnDiagnostik) {
+        btnDiagnostik.addEventListener('click', function() {
+            const datasetId = document.getElementById('datasetSelect').value;
+            const targetFile = document.getElementById('diagnosticTargetFile').files[0];
+            const joinCol = document.getElementById('diagnosticJoinColumn').value;
+            const compareCol = document.getElementById('diagnosticCompareColumn').value;
+            const resultDivId = 'diagnosticResult';
+            const chartCanvas = document.getElementById('diagnosticChartCanvas');
+            const corrArea = document.getElementById('diagnosticCorrelationArea');
+
+            if (!targetFile) { showError(resultDivId, { error: 'Upload file TARGET.' }); return; }
+            if (!datasetId || datasetId === "Pilih salah satu dataset...") { showError(resultDivId, { error: 'Pilih dataset RILL.' }); return; }
+            if (!joinCol || !compareCol) { showError(resultDivId, { error: 'Lengkapi kolom.' }); return; }
+
+            const formData = new FormData();
+            formData.append('dataset_real_id', datasetId);
+            formData.append('target_file', targetFile);
+            formData.append('join_col', joinCol);
+            formData.append('compare_col', compareCol);
+            formData.append('csrf_token', '{{ csrf_token() }}');
+            showLoading(resultDivId, 'Membandingkan data...');
+            if(corrArea) corrArea.style.display = 'none';
+
+            fetch('{{ url_for("main.run_diagnostic") }}', { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) showError(resultDivId, data);
+                else {
+                    showResult(resultDivId, '<div class="alert alert-success">Perbandingan berhasil!</div>', true);
+                    const ctx = chartCanvas.getContext('2d');
+                    new Chart(ctx, { type: 'line', data: data.graph_data, options: { responsive: true, plugins: { title: { display: true, text: `Perbandingan Realisasi vs Target (${compareCol})` } }}});
+                    
+                    if (data.correlation_text && corrArea) {
+                        corrArea.innerHTML = data.correlation_text;
+                        corrArea.className = 'alert mt-4 shadow-sm ' + data.color_class;
+                        corrArea.style.display = 'block';
+                    }
+                }
+            }).catch(err => showError(resultDivId, err));
+        });
+    }
+
+    const btnPreskriptif = document.getElementById('runPrescriptiveBtn');
+    if (btnPreskriptif) {
+        btnPreskriptif.addEventListener('click', function() {
+            const datasetId = document.getElementById('datasetSelect').value;
+            const userPrompt = document.getElementById('prescriptivePrompt').value;
+            const resultDivId = 'prescriptiveResult';
+            if (!datasetId || datasetId === "Pilih salah satu dataset...") { showError(resultDivId, { error: 'Pilih dataset dulu.' }); return; }
+            showLoading(resultDivId, 'Meminta rekomendasi...');
+            fetch('{{ url_for("main.run_prescriptive") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}'},
+                body: JSON.stringify({ 'dataset_id': datasetId, 'prompt': userPrompt })
+            }).then(res => res.json()).then(data => {
+                if (data.error) showError(resultDivId, data); else showResult(resultDivId, data.recommendation, false);
+            }).catch(err => showError(resultDivId, err));
+        });
+    }
+
+    const btnDeskriptif = document.getElementById('runDescriptiveBtn');
+    if (btnDeskriptif) {
+        btnDeskriptif.addEventListener('click', function() {
+            const datasetId = document.getElementById('datasetSelect').value;
+            const resultDivId = 'descriptiveResult';
+            if (!datasetId || datasetId === "Pilih salah satu dataset...") { showError(resultDivId, { error: 'Pilih dataset dulu.' }); return; }
+            showLoading(resultDivId, 'Meminta deskripsi...');
+            fetch('{{ url_for("main.run_descriptive") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}'},
+                body: JSON.stringify({ 'dataset_id': datasetId })
+            }).then(res => res.json()).then(data => {
+                if (data.error) showError(resultDivId, data); else showResult(resultDivId, data.description, false);
+            }).catch(err => showError(resultDivId, err));
+        });
+    }
+    
+    const btnExportPredictive = document.getElementById('exportPredictiveBtn');
+    if (btnExportPredictive) {
+        btnExportPredictive.addEventListener('click', function() {
+            if (!window.lastPredictionData) return;
+            const data = window.lastPredictionData;
+            let timeCol, targetCol, historicalLabels, historicalData, futureLabels, futureData;
+            
+            if (data.model_used === 'Regresi Linear Sederhana') {
+                timeCol = document.getElementById('simpleTimeColumn').value || 'Periode';
+                targetCol = document.getElementById('simpleTargetColumn').value || 'Target';
+                historicalLabels = data.historical_labels;
+                historicalData = data.historical_data;
+                futureLabels = data.future_labels;
+                futureData = data.future_data;
+            } else { 
+                timeCol = document.getElementById('multiJoinColumn').value || 'Periode';
+                targetCol = data.target_col;
+                historicalLabels = data.historical_labels;
+                historicalData = data.historical_df[targetCol];
+                futureLabels = data.forecast_df[timeCol];
+                futureData = data.forecast_df[targetCol];
+            }
+            let csvContent = "data:text/csv;charset=utf-8," + `${timeCol},Tipe,${targetCol}\n`;
+            historicalLabels.forEach((label, index) => { csvContent += `${label},Historis,${historicalData[index]}\n`; });
+            futureLabels.forEach((label, index) => { csvContent += `${label},Prediksi,${futureData[index]}\n`; });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "hasil_prediksi.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    }
+});
+</script>
+{% endblock %}

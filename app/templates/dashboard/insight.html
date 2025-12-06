@@ -1,0 +1,329 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid mb-5">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-5 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-activity fs-2"></i>
+                    </div>
+                </div>
+                
+                <div class="w-100 d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h2 class="fw-bold mb-1">Dashboard Insight & Mining</h2>
+                        <p class="mb-0 opacity-75">
+                            Analisis mendalam untuk dataset: <strong class="text-warning">{{ dataset.name }}</strong>
+                        </p>
+                    </div>
+                    
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light text-primary fw-bold shadow-sm mt-3 mt-md-0">
+                        <i class="bi bi-arrow-left me-2"></i> Kembali ke Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="section-eda" class="mb-5">
+        <div class="alert alert-light border-start border-primary border-4 shadow-sm d-flex align-items-center mb-4">
+            <div class="text-primary me-3"><i class="bi bi-search fs-3"></i></div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-0 text-primary">1. Exploratory Data Analysis (EDA)</h4>
+                <p class="mb-0 text-muted small">Visualisasi distribusi data dan korelasi antar variabel.</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-secondary mb-0"><i class="bi bi-grid-3x3 me-2"></i> Korelasi Matriks</h6>
+                    </div>
+                    <div class="card-body text-center" id="edaCorrMatrixContainer">
+                        <div class="d-flex justify-content-center align-items-center h-100 py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <span class="ms-2">Memuat Heatmap...</span>
+                        </div>
+                        <img id="corrMatrixImg" src="" class="img-fluid d-none rounded" style="max-height: 450px; width: 100%; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-secondary mb-0"><i class="bi bi-bar-chart-fill me-2"></i> Distribusi Data</h6>
+                    </div>
+                    <div class="card-body text-center" id="edaDistPlotContainer">
+                        <div class="d-flex justify-content-center align-items-center h-100 py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <span class="ms-2">Memuat Plot Distribusi...</span>
+                        </div>
+                        <img id="distPlotsImg" src="" class="img-fluid d-none rounded" style="max-height: 450px; width: 100%; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <div class="card shadow-sm border-0 bg-primary bg-opacity-10">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary fw-bold"><i class="bi bi-robot me-2"></i> Insight Deskriptif (AI)</h5>
+                        <hr class="border-primary opacity-25">
+                        <div id="edaDescription">
+                            <div class="d-flex align-items-center text-muted">
+                                <div class="spinner-border spinner-border-sm me-2"></div>
+                                Meminta analisis deskriptif dari AI...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="section-timeseries" class="mb-5">
+        <div class="alert alert-light border-start border-success border-4 shadow-sm d-flex align-items-center mb-4">
+            <div class="text-success me-3"><i class="bi bi-graph-up fs-3"></i></div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-0 text-success">2. Visualisasi Time Series</h4>
+                <p class="mb-0 text-muted small">Analisis tren, pola musiman, dan pergerakan data dari waktu ke waktu.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-success mb-0"><i class="bi bi-line"></i> Grafik Pergerakan Data</h6>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 350px; width: 100%;">
+                            <canvas id="timeSeriesCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-success mb-0"><i class="bi bi-layers-half"></i> Analisis Dekomposisi (Tren & Musiman)</h6>
+                    </div>
+                    <div class="card-body text-center" id="tsDecompContainer">
+                        <div id="tsSpinner" class="d-flex justify-content-center align-items-center py-5">
+                            <div class="spinner-border text-success" role="status"></div>
+                            <span class="ms-2">Menganalisis Tren & Pola...</span>
+                        </div>
+                        <img id="tsDecompImg" src="" class="img-fluid d-none rounded" style="max-height: 800px; width: 100%; object-fit: contain;">
+                        <div id="tsError" class="alert alert-warning d-none m-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="section-clustering" class="mb-5">
+        <div class="alert alert-light border-start border-warning border-4 shadow-sm d-flex align-items-center mb-4">
+            <div class="text-warning me-3"><i class="bi bi-diagram-3 fs-3"></i></div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-0 text-warning">3. Clustering (Pengelompokan)</h4>
+                <p class="mb-0 text-muted small">Mengelompokkan data berdasarkan kemiripan karakteristik menggunakan K-Means.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-warning mb-0">1. Tentukan Jumlah Cluster</h6>
+                    </div>
+                    <div class="card-body text-center">
+                         <div id="clusterSpinner" class="d-flex justify-content-center align-items-center py-5">
+                            <div class="spinner-border text-warning" role="status"></div>
+                            <span class="ms-2">Melakukan Clustering...</span>
+                        </div>
+                        <img id="elbowImg" src="" class="img-fluid d-none rounded">
+                    </div>
+                    <div class="card-footer bg-light text-muted small border-0">
+                        Grafik Elbow membantu menentukan jumlah kelompok optimal.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-warning mb-0">2. Visualisasi Pengelompokan (PCA 2D)</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <img id="scatterImg" src="" class="img-fluid d-none rounded" style="max-height: 400px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card shadow-sm border-0 bg-warning bg-opacity-10">
+                    <div class="card-body">
+                        <h5 class="card-title text-dark fw-bold"><i class="bi bi-lightbulb me-2"></i> Profil Cluster (AI)</h5>
+                        <hr class="border-warning opacity-25">
+                        <div id="clusterAnalysisText" class="text-dark">
+                            <p class="text-muted">Menunggu hasil clustering...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="clusterError" class="alert alert-danger d-none mt-3 mx-3 w-100"></div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const datasetId = "{{ dataset.id }}";
+    
+    // 1. FETCH EDA (Jalur Berat)
+    fetch(`/dashboard/get_eda_analysis/${datasetId}`)
+        .then(response => response.json())
+        .then(data => {
+            
+            // Update Heatmap
+            const corrContainer = document.getElementById('edaCorrMatrixContainer');
+            const corrImg = document.getElementById('corrMatrixImg');
+            if (data.correlation_plot) {
+                corrImg.src = data.correlation_plot;
+                corrImg.classList.remove('d-none');
+                corrContainer.querySelector('div').classList.add('d-none'); // Hide Spinner
+            } else {
+                corrContainer.innerHTML = '<div class="alert alert-warning m-3">Data tidak cukup untuk korelasi.</div>';
+            }
+
+            // Update Distribusi
+            const distContainer = document.getElementById('edaDistPlotContainer');
+            const distImg = document.getElementById('distPlotsImg');
+            if (data.distribution_plot) {
+                distImg.src = data.distribution_plot;
+                distImg.classList.remove('d-none');
+                distContainer.querySelector('div').classList.add('d-none'); // Hide Spinner
+            } else {
+                distContainer.innerHTML = '<div class="alert alert-warning m-3">Gagal membuat plot distribusi.</div>';
+            }
+
+            // Update Deskripsi
+            const descDiv = document.getElementById('edaDescription');
+            if (data.descriptive_result) {
+                let formatted = data.descriptive_result.replace(/\n/g, '<br>');
+                descDiv.innerHTML = `<p class="card-text text-dark" style="text-align: justify;">${formatted}</p>`;
+            } else {
+                descDiv.innerHTML = '<span class="text-danger">Gagal memuat deskripsi.</span>';
+            }
+
+        })
+        .catch(err => {
+            console.error(err);
+            const errMsg = '<div class="alert alert-danger m-3">Gagal memuat data EDA.</div>';
+            document.getElementById('edaCorrMatrixContainer').innerHTML = errMsg;
+            document.getElementById('edaDistPlotContainer').innerHTML = errMsg;
+        });
+
+    // 2. FETCH TIME SERIES
+    fetch(`/dashboard/get_timeseries/${datasetId}`)
+        .then(response => response.json())
+        .then(data => {
+            const spinner = document.getElementById('tsSpinner');
+            const img = document.getElementById('tsDecompImg');
+            const errDiv = document.getElementById('tsError');
+
+            if (data.error) {
+                spinner.classList.add('d-none');
+                errDiv.textContent = data.error;
+                errDiv.classList.remove('d-none');
+            } else {
+                // Chart Interaktif
+                const ctx = document.getElementById('timeSeriesCanvas').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.chart_data.labels,
+                        datasets: [{
+                            label: data.chart_data.value_name,
+                            data: data.chart_data.values,
+                            borderColor: 'rgb(25, 135, 84)', // Hijau Success
+                            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { position: 'top' } }
+                    }
+                });
+
+                // Gambar Dekomposisi
+                if (data.decomposition_plot) {
+                    img.src = data.decomposition_plot;
+                    img.classList.remove('d-none');
+                    spinner.classList.add('d-none');
+                } else {
+                    spinner.classList.add('d-none');
+                    errDiv.textContent = "Gagal membuat plot dekomposisi.";
+                    errDiv.classList.remove('d-none');
+                }
+            }
+        })
+        .catch(err => {
+            console.error("TS Error:", err);
+            document.getElementById('tsSpinner').classList.add('d-none');
+            document.getElementById('tsError').textContent = "Gagal memuat Time Series.";
+            document.getElementById('tsError').classList.remove('d-none');
+        });
+
+    // 3. FETCH CLUSTERING
+    fetch(`/dashboard/get_clustering/${datasetId}`)
+        .then(response => response.json())
+        .then(data => {
+            const spinner = document.getElementById('clusterSpinner');
+            const errDiv = document.getElementById('clusterError');
+            
+            if (data.error) {
+                spinner.parentElement.innerHTML = '<div class="alert alert-warning m-3">Data tidak cukup untuk clustering.</div>';
+            } else {
+                if (data.elbow_plot) {
+                    const elbowImg = document.getElementById('elbowImg');
+                    elbowImg.src = data.elbow_plot;
+                    elbowImg.classList.remove('d-none');
+                    spinner.classList.add('d-none');
+                }
+                if (data.scatter_plot) {
+                    const scatterImg = document.getElementById('scatterImg');
+                    scatterImg.src = data.scatter_plot;
+                    scatterImg.classList.remove('d-none');
+                }
+                if (data.ai_analysis) {
+                    let formatted = data.ai_analysis.replace(/\n/g, '<br>');
+                    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    document.getElementById('clusterAnalysisText').innerHTML = `<div style="text-align: justify;">${formatted}</div>`;
+                }
+            }
+        })
+        .catch(err => {
+            console.error("Clustering Error:", err);
+            document.getElementById('clusterSpinner').parentElement.innerHTML = '<div class="alert alert-danger">Gagal memuat clustering.</div>';
+        });
+});
+</script>
+{% endblock %}

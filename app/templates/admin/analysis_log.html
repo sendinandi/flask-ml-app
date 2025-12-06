@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-activity fs-2"></i>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="fw-bold mb-1">Log Riwayat Analisis</h2>
+                    <p class="mb-0 opacity-75">
+                        Daftar lengkap eksekusi model AI dan analisis data yang telah dijalankan oleh pengguna.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-cpu me-2"></i> Aktivitas Pemrosesan Data</h6>
+            <span class="badge bg-light text-dark border">{{ logs|length }} Baris</span>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="min-width: 900px;">
+                    <thead class="bg-light text-secondary text-uppercase small">
+                        <tr>
+                            <th scope="col" class="ps-4" style="width: 15%;">Waktu (UTC)</th>
+                            <th scope="col" style="width: 20%;">Pengguna</th>
+                            <th scope="col" class="text-center" style="width: 15%;">Tipe Analisis</th>
+                            <th scope="col" style="width: 20%;">Dataset Sumber</th>
+                            <th scope="col" style="width: 30%;">Parameter Input</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center text-muted small">
+                                    <i class="bi bi-clock me-2"></i>
+                                    {{ log.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <div class="fw-bold text-dark">{{ log.user.name }}</div>
+                                <small class="text-muted">{{ log.user.role.name if log.user.role else 'User' }}</small>
+                            </td>
+
+                            <td class="text-center">
+                                {% if 'PREDICTIVE' in log.analysis_type %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 rounded-pill">
+                                        <i class="bi bi-graph-up-arrow me-1"></i> Prediktif
+                                    </span>
+                                {% elif 'DIAGNOSTIC' in log.analysis_type %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-2 rounded-pill">
+                                        <i class="bi bi-clipboard-data me-1"></i> Diagnostik
+                                    </span>
+                                {% elif 'PRESCRIPTIVE' in log.analysis_type %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning px-3 py-2 rounded-pill">
+                                        <i class="bi bi-lightbulb me-1"></i> Preskriptif
+                                    </span>
+                                {% elif 'DESCRIPTIVE' in log.analysis_type %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill">
+                                        <i class="bi bi-file-earmark-bar-graph me-1"></i> Deskriptif
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary px-3 py-2 rounded-pill">
+                                        {{ log.analysis_type }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if log.dataset %}
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-database text-secondary me-2"></i>
+                                        <span class="text-dark fw-bold" style="font-size: 0.9rem;">{{ log.dataset.name | truncate(25) }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Dataset dihapus</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="bg-light border rounded p-2 font-monospace text-muted small" style="max-height: 80px; overflow-y: auto; font-size: 0.75rem;">
+                                    {{ log.parameters }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Belum ada analisis yang dijalankan.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

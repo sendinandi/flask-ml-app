@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 overflow-hidden position-relative">
+        <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -40px; right: 80px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+        
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center">
+                <div class="me-4 d-none d-md-block">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-people-fill fs-2"></i>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="fw-bold mb-1">Manajemen Pengguna</h2>
+                    <p class="mb-0 opacity-75">
+                        Kelola akun pengguna, tetapkan hak akses (role), dan pantau otorisasi sistem.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-secondary"><i class="bi bi-person-lines-fill me-2"></i> Daftar Pengguna Terdaftar</h6>
+                    <span class="badge bg-light text-dark border">{{ users|length }} User</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-secondary text-uppercase small">
+                                <tr>
+                                    <th scope="col" class="ps-4" style="width: 30%;">Nama Pengguna</th>
+                                    <th scope="col" style="width: 30%;">Email (Masked)</th>
+                                    <th scope="col" style="width: 40%;">Role & Akses</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ user.name }}</div>
+                                        <small class="text-muted">ID: {{ user.id }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted font-monospace">{{ user.email | mask_email }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for role in user.roles %}
+                                                <div class="btn-group btn-group-sm shadow-sm" role="group">
+                                                    <span class="btn btn-sm 
+                                                        {% if role.name == 'Pimpinan' %} btn-danger
+                                                        {% elif role.name == 'Admin' %} btn-warning text-dark
+                                                        {% elif role.name == 'OPD' %} btn-info text-white
+                                                        {% else %} btn-secondary {% endif %} 
+                                                        disabled opacity-100 fw-bold" style="font-size: 0.75rem; border: none;">
+                                                        {{ role.name }}
+                                                    </span>
+                                                    
+                                                    <button type="button" 
+                                                            onclick="if(confirm('Cabut role {{role.name}} dari {{user.name}}?')) document.getElementById('remove-role-{{user.id}}-{{role.id}}').submit();"
+                                                            class="btn btn-sm btn-light border text-muted"
+                                                            title="Hapus Role"
+                                                            style="border-left: none;">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </div>
+
+                                                <form id="remove-role-{{user.id}}-{{role.id}}" 
+                                                      action="{{ url_for('superuser.remove_role_from_user', user_id=user.id, role_id=role.id) }}" 
+                                                      method="POST" style="display: none;">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                </form>
+                                            {% else %}
+                                                <span class="badge bg-light text-muted border fw-normal">Belum ada role</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-muted">
+                                        <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                                        Belum ada pengguna yang terdaftar.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-gear me-2"></i> Tetapkan Role Baru</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-light border small mb-4 text-muted">
+                        <i class="bi bi-info-circle-fill text-info me-1"></i> 
+                        Pilih pengguna dari daftar dan jenis role untuk memberikan hak akses tambahan.
+                    </div>
+
+                    <form method="POST" action="{{ url_for('superuser.manage_users') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">Pilih User</label>
+                            {{ form.user(class="form-select form-select-lg bg-light") }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">Pilih Role</label>
+                            {{ form.role(class="form-select form-select-lg bg-light") }}
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg shadow-sm", value="Tetapkan Role") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

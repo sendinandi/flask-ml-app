@@ -1,0 +1,29 @@
+<div class="p-4 mb-4 rounded shadow-sm" 
+     style="background-color: #e7f7ff; border-left: 6px solid #0d6efd;">
+    <div class="d-flex align-items-start">
+        <i class="bi bi-robot text-primary me-3" style="font-size: 2.2rem;"></i>
+        <div>
+            <h5 class="fw-bold mb-1 text-primary">Analisis Preskriptif</h5>
+            <p class="mb-0 small text-dark">
+                Dapatkan rekomendasi tindakan strategis berbasis kecerdasan buatan. 
+                Tambahkan konteks tambahan agar saran menjadi lebih relevan dan terarah.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm bg-white mb-4">
+    <div class="card-body">
+        <div class="mb-3">
+            <label for="prescriptivePrompt" class="form-label fw-bold small text-uppercase">Konteks Tambahan (Opsional):</label>
+            <textarea class="form-control bg-light" id="prescriptivePrompt" rows="3" placeholder="Contoh: Kami ingin meningkatkan efisiensi di wilayah Bekasi Barat tahun depan..."></textarea>
+        </div>
+        <div class="text-end">
+            <button id="runPrescriptiveBtn" class="btn btn-primary px-4 shadow-sm">
+                <i class="bi bi-lightbulb me-2"></i> Dapatkan Rekomendasi
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="prescriptiveResult" class="mt-4"></div>

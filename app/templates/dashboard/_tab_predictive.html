@@ -1,0 +1,125 @@
+<div class="p-4 mb-4 rounded shadow-sm" 
+     style="background-color: #e7f7ff; border-left: 6px solid #0d6efd;">
+    <div class="d-flex align-items-start">
+        <i class="bi bi-graph-up text-primary me-3" style="font-size: 2.2rem;"></i>
+        <div>
+            <h5 class="fw-bold mb-1 text-primary">Analisis Prediktif</h5>
+            <p class="mb-0 small text-dark">
+                Gunakan model prediksi untuk memproyeksikan nilai masa depan. 
+                Anda dapat menjalankan <b>Prediksi Sederhana</b> (berbasis 
+                waktu), atau beralih ke <b>Mode Lanjutan</b> untuk menggabungkan 
+                variabel eksternal dan menganalisis berbagai skenario.
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<div class="card border-0 shadow-sm bg-white mb-4">
+    <div class="card-body">
+        <div class="form-check form-switch mb-3 p-2 border rounded bg-light d-flex align-items-center">
+            <input class="form-check-input ms-2 me-3" type="checkbox" id="toggleMultivariate" role="switch" style="cursor: pointer; transform: scale(1.3);">
+            <div>
+                <label class="form-check-label fw-bold text-dark" for="toggleMultivariate" style="cursor: pointer;">
+                    Mode Lanjutan: Gunakan Variabel Eksternal (VAR)
+                </label>
+                <div class="form-text mt-0">Centang ini untuk meng-upload file CSV pendukung.</div>
+            </div>
+        </div>
+
+        <div id="simplePredictionForm">
+            <form id="predictiveFormSimple" method="POST">
+                <h6 class="text-muted text-uppercase small fw-bold mb-3">Parameter Prediksi Sederhana</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="simpleTimeColumn" class="form-label fw-bold small">1. Kolom Waktu (X)</label>
+                        <select class="form-select bg-light" id="simpleTimeColumn" name="time_col" required>
+                            <option value="" disabled selected>Pilih dataset dulu...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="simpleTargetColumn" class="form-label fw-bold small">2. Kolom Target (Y)</label>
+                        <select class="form-select bg-light" id="simpleTargetColumn" name="target_col" required>
+                            <option value="" disabled selected>Pilih dataset dulu...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="simplePeriods" class="form-label fw-bold small">3. Periode Prediksi</label>
+                        <input type="number" class="form-control" id="simplePeriods" name="periods" value="5" min="1" required>
+                    </div>
+                    <div class="col-12 text-end mt-4">
+                        <button id="runSimplePredictiveBtn" type="button" class="btn btn-primary px-4 shadow-sm">
+                            <i class="bi bi-play-circle me-2"></i> Jalankan Prediksi
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="multivariatePredictionForm" style="display: none;">
+            <form id="predictiveFormMulti" method="POST" enctype="multipart/form-data">
+                <h6 class="text-primary text-uppercase small fw-bold mb-3">Parameter Prediksi Lanjutan</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="multiJoinColumn" class="form-label fw-bold small">1. Kolom 'Join' (cth: Tahun)</label>
+                        <input type="text" class="form-control" id="multiJoinColumn" name="join_col" value="Tahun" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="multiPeriods" class="form-label fw-bold small">2. Periode Prediksi</label>
+                        <input type="number" class="form-control" id="multiPeriods" name="periods" value="5" min="1" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="multiTargetColumn" class="form-label fw-bold small">3. Kolom Target (Y)</label>
+                        <input type="text" class="form-control" id="multiTargetColumn" name="target_col" value="Penjualan" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="multiOtherFile" class="form-label fw-bold small">4. Upload File Pendukung (X)</label>
+                        <input class="form-control" type="file" id="multiOtherFile" name="other_vars_file" accept=".csv" required>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label for="multiOtherColumns" class="form-label fw-bold small">5. Kolom Pendukung (Variabel X)</label>
+                        <input type="text" class="form-control" id="multiOtherColumns" name="other_vars_cols" placeholder="Contoh: Biaya_Promosi, Jumlah_Kompetitor" required>
+                        <div class="form-text">Ketik nama kolom dari file yang di-upload yang ingin digunakan sebagai variabel pengaruh (pisahkan dengan koma).</div>
+                    </div>
+                    <div class="col-12 mt-3 text-end">
+                        <button id="runMultiPredictiveBtn" type="button" class="btn btn-primary px-4 shadow-sm">
+                            <i class="bi bi-shuffle me-2"></i> Gabung & Prediksi
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="predictiveResult" class="mt-3 text-muted small fst-italic"></div>
+
+<div class="mt-3">
+    <canvas id="predictiveChartCanvas"></canvas>
+</div>
+
+<div class="mt-5" id="predictiveOtherForecastsArea" style="display: none;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light fw-bold small text-uppercase">Prediksi Variabel Pendukung</div>
+        <div class="card-body">
+            <div id="predictiveOtherForecasts" class="table-responsive"></div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4" id="predictiveRecommendationArea" style="display: none;">
+    <div class="alert alert-warning border-0 shadow-sm d-flex">
+        <div class="me-3"><i class="bi bi-lightbulb fs-3"></i></div>
+        <div>
+            <h6 class="alert-heading fw-bold">Insight AI</h6>
+            <div id="predictiveRecommendation"></div>
+        </div>
+    </div>
+</div>
+
+<div id="predictiveExportArea" class="mt-4 text-end" style="display: none;">
+    <button id="exportPredictiveBtn" class="btn btn-outline-success btn-sm">
+        <i class="bi bi-download me-1"></i> Download CSV
+    </button>
+</div>
